@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş | Araç Yakıt Takip</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand-mark">⛽</div>
+    <p class="eyebrow">ARAÇ FİLOSU</p>
+    <h1>Yakıt Takip</h1>
+    <p class="muted">Devam etmek için hesabınızla giriş yapın.</p>
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+    {% if not has_users %}<div class="alert error">Henüz kullanıcı oluşturulmamış. Sunucuda ADMIN_USERNAME ve ADMIN_PASSWORD ortam değişkenlerini ayarlayıp uygulamayı yeniden başlatın.</div>{% endif %}
+    <form method="post">
+      <label for="username">Kullanıcı adı</label>
+      <input id="username" name="username" autocomplete="username" required autofocus>
+      <label for="password">Parola</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button primary full" type="submit">Giriş yap</button>
+    </form>
+    <p class="login-foot">Yetkisiz erişim engellenmiştir.</p>
+  </main>
+</body>
+</html>

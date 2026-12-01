@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Araç Yakıt Takip</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark small">⛽</span><span>Araç Yakıt Takip<small>Filo yönetim paneli</small></span></a>
+    <form method="post" action="{{ url_for('logout') }}"><span class="user-name">{{ session.get('username') }}</span><button class="button outline" type="submit">Çıkış</button></form>
+  </header>
+  <main class="container">
+    <section class="page-heading"><div><p class="eyebrow">GENEL BAKIŞ</p><h1>Yakıt kayıtları</h1><p class="muted">Araç yakıt hareketlerini tek yerden takip edin.</p></div><a class="button outline" href="{{ url_for('export_csv') }}">↓ CSV dışa aktar</a></section>
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+    <section class="stats">
+      <article class="stat-card"><span>Toplam kayıt</span><strong>{{ totals['count'] }}</strong><small>yakıt işlemi</small></article>
+      <article class="stat-card"><span>Toplam mesafe</span><strong>{{ '%.0f'|format(totals['km']) }} <em>km</em></strong><small>kayıtlı sürüş</small></article>
+      <article class="stat-card"><span>Toplam yakıt</span><strong>{{ '%.2f'|format(totals['liters']) }} <em>L</em></strong><small>alınan yakıt</small></article>
+      <article class="stat-card"><span>Toplam tutar</span><strong>{{ '%.2f'|format(totals['cost']) }} <em>₺</em></strong><small>kayıtlı harcama</small></article>
+    </section>
+    <div class="content-grid">
+      <section class="panel form-panel">
+        <div class="panel-heading"><div><h2>Yeni yakıt kaydı</h2><p>Yakıt alım bilgilerini girin.</p></div><span class="heading-icon">＋</span></div>
+        <form method="post" class="record-form">
+          <label for="plate">Plaka</label><input id="plate" name="plate" placeholder="34 ABC 123" required>
+          <label for="driver">Şoför Adı</label><input id="driver" name="driver" placeholder="Ad Soyad" required>
+          <label for="entry_date">Tarih</label><input id="entry_date" name="entry_date" type="date" value="{{ today }}" required>
+          <div class="form-row"><div><label for="distance_km">Gidilen Km</label><input id="distance_km" name="distance_km" type="number" min="0" step="0.1" placeholder="0" required></div><div><label for="liters">Alınan Litre</label><input id="liters" name="liters" type="number" min="0.01" step="0.01" placeholder="0,00" required></div></div>
+          <label for="unit_price">Birim Fiyatı (₺/L)</label><input id="unit_price" name="unit_price" type="number" min="0" step="0.01" placeholder="0,00" required>
+          <button class="button primary full" type="submit">＋ &nbsp; Kaydı ekle</button>
+        </form>
+      </section>
+      <section class="panel records-panel">
+        <div class="panel-heading records-heading"><div><h2>Son kayıtlar</h2><p>Yakıt işlemlerinizin listesi</p></div><a class="button light" href="{{ url_for('template_csv') }}">Şablon indir</a></div>
+        <form class="toolbar" method="get"><div class="search"><span>⌕</span><input name="q" value="{{ search }}" placeholder="Plaka veya şoför ara..."></div><button class="button outline" type="submit">Ara</button></form>
+        <form class="import-bar" method="post" action="{{ url_for('import_csv') }}" enctype="multipart/form-data"><label for="csv-file">CSV içe aktar</label><input id="csv-file" type="file" name="file" accept=".csv,text/csv" required><button class="button light" type="submit">Yükle</button></form>
+        <div class="table-wrap"><table><thead><tr><th>PLAKA / ŞOFÖR</th><th>TARİH</th><th>GİDİLEN KM</th><th>LİTRE</th><th>BİRİM FİYAT</th><th>TUTAR</th><th></th></tr></thead><tbody>
+        {% for row in rows %}<tr><td><strong>{{ row['plate'] }}</strong><small>{{ row['driver'] }}</small></td><td>{{ row['entry_date'] }}</td><td>{{ '%.1f'|format(row['distance_km']) }} km</td><td>{{ '%.2f'|format(row['liters']) }} L</td><td>{{ '%.2f'|format(row['unit_price']) }} ₺</td><td><strong>{{ '%.2f'|format(row['liters'] * row['unit_price']) }} ₺</strong></td><td><form method="post" action="{{ url_for('delete_record', record_id=row['id']) }}" onsubmit="return confirm('Bu kaydı silmek istediğinize emin misiniz?')"><button class="icon-button" type="submit" aria-label="Kaydı sil">×</button></form></td></tr>
+        {% else %}<tr><td colspan="7" class="empty">{% if search %}Aramanızla eşleşen kayıt bulunamadı.{% else %}Henüz yakıt kaydı yok. İlk kaydı ekleyin veya CSV yükleyin.{% endif %}</td></tr>{% endfor %}
+        </tbody></table></div>
+      </section>
+    </div>
+    <footer>Yakıt Takip <span>•</span> Verileriniz bu uygulamanın veritabanında saklanır.</footer>
+  </main>
+</body>
+</html>
